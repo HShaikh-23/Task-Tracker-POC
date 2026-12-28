@@ -1,0 +1,231 @@
+openapi: 3.0.3
+info:
+  title: Task Tracker API
+  version: 1.0.0
+  description: Contract-first CRUD API for the Task Tracker POC.
+servers:
+  - url: /
+paths:
+  /api/tasks:
+    get:
+      operationId: listTasks
+      summary: List all tasks
+      responses:
+        "200":
+          description: All saved tasks.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Task"
+        "500":
+          $ref: "#/components/responses/UnexpectedProblem"
+    post:
+      operationId: createTask
+      summary: Create a task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTaskRequest"
+      responses:
+        "201":
+          description: Task created.
+          headers:
+            Location:
+              description: URL of the created task.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+        "400":
+          $ref: "#/components/responses/ValidationProblem"
+        "500":
+          $ref: "#/components/responses/UnexpectedProblem"
+  /api/tasks/{taskId}:
+    parameters:
+      - name: taskId
+        in: path
+        required: true
+        description: Integer identifier of the task.
+        schema:
+          type: integer
+          format: int32
+          minimum: 1
+    get:
+      operationId: getTask
+      summary: Get a task by ID
+      responses:
+        "200":
+          description: The requested task.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+        "404":
+          $ref: "#/components/responses/NotFoundProblem"
+        "500":
+          $ref: "#/components/responses/UnexpectedProblem"
+    put:
+      operationId: updateTask
+      summary: Replace a task's editable fields
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateTaskRequest"
+      responses:
+        "200":
+          description: Task updated.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+        "400":
+          $ref: "#/components/responses/ValidationProblem"
+        "404":
+          $ref: "#/components/responses/NotFoundProblem"
+        "500":
+          $ref: "#/components/responses/UnexpectedProblem"
+    delete:
+      operationId: deleteTask
+      summary: Delete a task
+      responses:
+        "204":
+          description: Task deleted.
+        "404":
+          $ref: "#/components/responses/NotFoundProblem"
+        "500":
+          $ref: "#/components/responses/UnexpectedProblem"
+components:
+  schemas:
+    TaskStatus:
+      type: string
+      description: The UI displays InProgress as "In Progress".
+      enum:
+        - Open
+        - InProgress
+        - Completed
+    Task:
+      type: object
+      required:
+        - taskId
+        - title
+        - description
+        - status
+        - dueDate
+      properties:
+        taskId:
+          type: integer
+          format: int32
+          readOnly: true
+        title:
+          type: string
+          minLength: 1
+          maxLength: 150
+          pattern: '\S'
+          description: Whitespace-only values are invalid; surrounding whitespace is trimmed before storage.
+        description:
+          type: string
+          nullable: true
+          maxLength: 500
+        status:
+          $ref: "#/components/schemas/TaskStatus"
+        dueDate:
+          type: string
+          format: date
+          nullable: true
+    CreateTaskRequest:
+      type: object
+      required:
+        - title
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 150
+          pattern: '\S'
+          description: Whitespace-only values are invalid; surrounding whitespace is trimmed before storage.
+        description:
+          type: string
+          nullable: true
+          maxLength: 500
+        status:
+          allOf:
+            - $ref: "#/components/schemas/TaskStatus"
+          default: Open
+        dueDate:
+          type: string
+          format: date
+          nullable: true
+    UpdateTaskRequest:
+      type: object
+      required:
+        - title
+        - description
+        - status
+        - dueDate
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 150
+          pattern: '\S'
+          description: Whitespace-only values are invalid; surrounding whitespace is trimmed before storage.
+        description:
+          type: string
+          nullable: true
+          maxLength: 500
+        status:
+          $ref: "#/components/schemas/TaskStatus"
+        dueDate:
+          type: string
+          format: date
+          nullable: true
+    ProblemDetails:
+      type: object
+      required:
+        - title
+        - status
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+  responses:
+    ValidationProblem:
+      description: Request validation failed.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+    NotFoundProblem:
+      description: The requested task does not exist.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+    UnexpectedProblem:
+      description: An unexpected server error occurred; internal exception details are not exposed.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
