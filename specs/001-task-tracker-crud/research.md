@@ -7,12 +7,12 @@
 - **Decision**: Use ASP.NET Core Minimal APIs with EF Core 10 and its SQLite provider. Manage
   schema changes through EF Core migrations and keep application data in a file-backed
   `tasks.db`.
-- **Rationale**: This is the stack required by the user and constitution. Migrations make local
-  schema changes reproducible and support data-preserving upgrades. Integration tests can use
-  an open in-memory SQLite connection, while restart tests use a temporary file-backed
-  database.
-- **Alternatives considered**: `EnsureCreated` bypasses migrations; a non-relational fake does
-  not verify SQLite behavior.
+- **Rationale**: The user explicitly selected SQLite because they do not have a SQL Server
+  license or subscription. Migrations make local schema changes reproducible and support
+  data-preserving upgrades. Integration tests can use an open in-memory SQLite connection,
+  while restart tests use a temporary file-backed database.
+- **Alternatives considered**: SQL Server appears in the workbook but is unavailable to the user;
+  `EnsureCreated` bypasses migrations; a non-relational fake does not verify SQLite behavior.
 - **References**:
   - [EF Core SQLite provider](https://learn.microsoft.com/en-us/ef/core/providers/sqlite/)
   - [EF Core migrations](https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/)
@@ -65,24 +65,31 @@
 - **Reference**:
   - [EF Core data seeding](https://learn.microsoft.com/en-us/ef/core/modeling/data-seeding)
 
-### Frontend and testing
+### Frontend, reports, settings, and testing
 
-- **Decision**: Use React 18 with Vite, strict TypeScript, and Tailwind CSS. Use Vitest and
-  React Testing Library for component tests, Playwright for a focused browser CRUD flow, and
+- **Decision**: Use React 18 with Vite, strict TypeScript, and Material UI with Emotion. Use
+  MUI components and a shared theme to reproduce the workbook's sidebar, top bar, summary cards,
+  status badges, compact table actions, and side-by-side task form. Use Vitest and
+  React Testing Library for component tests, Playwright for a focused browser flow, and
   xUnit with `WebApplicationFactory` for backend HTTP integration tests.
-- **Rationale**: Component tests cover user-visible form and error behavior; API tests verify
-  actual HTTP and SQLite behavior. Include a file-backed restart test for migrations,
-  persistence, and no-reseed-after-delete behavior. Browser assertions should wait for
-  observable outcomes, and component tests should query accessible roles and labels.
-- **Alternatives considered**: Manual browser-only verification is useful for final acceptance
-  but insufficient for repeatable validation of form and API failure cases.
+- **Decision**: Calculate search, sorting, dashboard counts, and reports from the fetched Task
+  collection; export the visible report as CSV in the browser. Store date-format and theme
+  preferences in browser local storage.
+- **Rationale**: The POC has one local user and a small Task list, so task-derived UI behavior
+  does not need new API endpoints or persisted domain entities. This keeps the API contract
+  limited to Task CRUD while meeting the requested Reports and Settings behavior.
+- **Alternatives considered**: Separate reporting APIs, database tables for display settings,
+  and third-party report-generation services add complexity without supporting the POC scope.
+- **Testing**: Component tests cover user-visible form, reports, preferences, and error behavior;
+  API tests verify actual HTTP and SQLite behavior. Include a file-backed restart test for
+  migrations, persistence, and no-reseed-after-delete behavior. Browser assertions should wait
+  for observable outcomes, and component tests should query accessible roles and labels.
 - **References**:
   - [Vite TypeScript support](https://vite.dev/guide/features.html#typescript)
   - [React Testing Library queries](https://testing-library.com/docs/queries/about/)
   - [ASP.NET Core integration tests](https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests?view=aspnetcore-10.0)
   - [Playwright best practices](https://playwright.dev/docs/best-practices)
   - [React effect lifecycle](https://react.dev/reference/react/useEffect)
-  - [Tailwind class detection](https://tailwindcss.com/docs/detecting-classes-in-source-files)
 
 ## Resolved Unknowns
 
@@ -92,13 +99,21 @@
   SQLite database.
 - **Sample seeding**: Exactly three records on first database initialization; deleting all
   records does not trigger re-seeding.
-- **API wire status**: The API uses `InProgress` as the enum token; the UI displays it as
-  “In Progress” to match the specification's human-readable label.
+- **API wire status**: The API uses `Pending`, `InProgress`, and `Completed` as enum tokens;
+  the UI displays `InProgress` as “In Progress.”
+- **Due date**: DueDate is nullable and optional, following the workbook's Data_API sheet;
+  the required marker in the UI-02 image is not adopted.
+- **Reports**: Overdue is a DueDate earlier than the user's local current date and a non-Completed
+  status. Due-date groups include a separate no-due-date group. CSV export includes the five
+  Task fields, with ISO dates.
+- **Settings**: Date format choices are `MMM d, yyyy`, `MM/dd/yyyy`, and `yyyy-MM-dd`; themes
+  are Light, Dark, and System, with System following the device preference. Defaults are the
+  screenshot's `MMM d, yyyy` format and Light.
 - **Request validation**: Use .NET 10 Minimal API validation with annotated request DTOs and
   test every rule. Generated TypeScript types do not replace server-side validation.
 - **Failure behavior**: Handle non-success HTTP responses, network failures, and empty `204`
   responses separately. Do not expose exception details outside development.
 - **List behavior**: Show loading, empty, and error states. Reflect create/update/delete changes
   only after success and avoid applying stale list responses.
-- **Styling**: Use complete static Tailwind class names so build-time class detection can find
-  all used variants.
+- **Styling**: Use the MUI theme and components; keep icons, spacing, colors, and status badges
+  consistent with the workbook's screen references.

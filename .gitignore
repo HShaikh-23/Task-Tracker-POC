@@ -1,0 +1,28 @@
+# .NET build output
+**/bin/
+**/obj/
+*.user
+*.suo
+
+# Local SQLite database
+/backend/TaskTracker.Api/tasks.db
+/backend/TaskTracker.Api/tasks.db-shm
+/backend/TaskTracker.Api/tasks.db-wal
+
+# Frontend dependencies and generated output
+/frontend/node_modules/
+/frontend/dist/
+/frontend/coverage/
+/frontend/.vite/
+/frontend/test-results/
+/frontend/playwright-report/
+
+# Local environment and logs
+.env
+.env.*
+!.env.example
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db

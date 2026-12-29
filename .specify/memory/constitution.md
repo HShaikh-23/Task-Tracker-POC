@@ -1,8 +1,9 @@
 <!--
 Sync Impact Report:
-- Version change: 1.0.2 -> 1.1.0
-- Modified principles: Existing principle titles and guidance preserved and clarified
-- Added sections: Development Workflow
+- Version change: 1.1.0 -> 2.0.0
+- Modified principles: II clarifies task-derived reports and presentation settings; IV replaces Tailwind with Material UI
+- Modified platform constraints: Status Open -> Pending; SQLite remains required
+- Added sections: None
 - Removed sections: None
 - Follow-up TODOs: None
 -->
@@ -17,19 +18,21 @@ This traceability prevents implementation drift and keeps each change tied to an
 requirement.
 
 ### II. Single Entity Focus (YAGNI)
-The system MUST remain strictly limited to the Task entity. Authentication, roles,
-notifications, and unrelated domain features MUST NOT be introduced. This scope constraint
-keeps the POC small, understandable, and focused on its CRUD lifecycle.
+Task MUST remain the only domain entity. Task-derived reports and presentation-only settings
+are allowed, but MUST NOT add domain entities or tables. Authentication, roles, functional
+notifications, and unrelated domain features MUST NOT be introduced. This keeps the POC
+focused on the Task lifecycle.
 
 ### III. Contract-First API Development
 The OpenAPI document MUST be the source of truth for the Task API. The React frontend MUST
 consume a generated TypeScript client rather than making manual fetch calls. API changes
 MUST include contract updates and corresponding generated client updates.
 
-### IV. Modern Stack (.NET 10 and SQLite)
+### IV. Modern Stack (.NET 10, SQLite, and Material UI)
 The backend MUST use C# 13, .NET 10, Minimal APIs, and EF Core with a local SQLite database
-file named `tasks.db`. The frontend MUST use React 18, Vite, and Tailwind CSS. Deviations
-require an approved constitution amendment and a documented migration rationale.
+file named `tasks.db`. The frontend MUST use React 18, Vite, strict TypeScript, and Material UI
+(MUI) to implement the supplied screen designs. Deviations require an approved constitution
+amendment and a documented migration rationale.
 
 ### V. Verified Acceptance
 A Task MUST be marked completed only when it satisfies the Acceptance Criteria in the Excel
@@ -41,7 +44,8 @@ corresponding feature is accepted.
 - **Task entity:** TaskId is the integer primary key.
 - **Required title:** Title is a string of at most 150 characters and MUST be provided.
 - **Description:** Description is an optional string of at most 500 characters.
-- **Status:** Status MUST be one of Open, In Progress, or Completed.
+- **Status:** Status MUST be one of Pending, In Progress, or Completed; new Tasks MUST default
+  to Pending.
 - **Due date:** DueDate MUST be stored as a date value.
 - **API route:** Task operations MUST be exposed under `/api/tasks`.
 - **Persistence:** Task data MUST persist in the local SQLite database file `tasks.db`.
@@ -72,4 +76,4 @@ existing behavior changes.
   platform constraints, and development workflow. Complexity or a scope deviation MUST be
   justified in the feature specification and approved before implementation.
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-28 | **Last Amended**: 2026-12-28
+**Version**: 2.0.0 | **Ratified**: 2026-12-28 | **Last Amended**: 2026-12-29
