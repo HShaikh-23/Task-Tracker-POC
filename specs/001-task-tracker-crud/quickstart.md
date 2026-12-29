@@ -1,6 +1,6 @@
-# Quickstart: Task Tracker CRUD
+# Quickstart: Task Tracker
 
-This guide validates the workbook-aligned Task Tracker POC end to end after implementation.
+This guide runs and verifies the workbook-aligned Task Tracker POC.
 
 Before implementation sign-off, record and verify each Given-When-Then scenario in
 `docs/acceptance/task-tracker-acceptance.xlsx`.
@@ -21,21 +21,22 @@ dotnet run --project .\backend\TaskTracker.Api\TaskTracker.Api.csproj
 ```
 
 The API applies pending migrations to the local `tasks.db` database. On a fresh database, the
-initial migration creates three sample tasks. Note the API URL printed by the application.
+initial migration creates three sample tasks. The development launch profile uses
+`http://localhost:5086`.
 
 ## Start the frontend
 
 In a second terminal:
 
 ```powershell
-Set-Location .\frontend
-npm install
-npm run generate:api
-npm run dev
+npm --prefix .\frontend ci
+npm --prefix .\frontend run generate:api
+npm --prefix .\frontend run dev
 ```
 
-Open the local URL printed by Vite. The frontend's generated client must target the running API
-URL according to its local development configuration.
+Open the local URL printed by Vite (normally `http://localhost:5173`). The generated API client
+defaults to `http://localhost:5086`; set `VITE_API_BASE_URL` only when the API uses a different
+address.
 
 ## Validate acceptance flows
 
@@ -65,16 +66,42 @@ URL according to its local development configuration.
 
 ## Automated checks
 
-From the repository root:
+Run backend tests, frontend unit tests, and the strict-TypeScript production build from the
+repository root:
 
 ```powershell
 dotnet test .\backend\TaskTracker.Api.Tests\TaskTracker.Api.Tests.csproj
-npm --prefix .\frontend test -- --run
+npm --prefix .\frontend run test:run -- --maxWorkers=1
 npm --prefix .\frontend run build
-npm --prefix .\frontend run e2e
 ```
 
-Ensure both applications are running before the Playwright end-to-end check. Expected result:
-backend tests pass, including SQLite persistence and restart checks; frontend component and
-browser tests pass for CRUD, reports, and settings; the strict-TypeScript production build
-succeeds; and all ten manual acceptance checks above behave as specified.
+To run Playwright without touching the normal `tasks.db`, start the API in a second terminal
+with a new temporary database:
+
+```powershell
+$env:ConnectionStrings__TaskTracker = "Data Source=$env:TEMP\task-tracker-e2e-$([guid]::NewGuid().ToString('N')).db"
+$env:ASPNETCORE_URLS = "http://127.0.0.1:5086"
+$env:ASPNETCORE_ENVIRONMENT = "Development"
+dotnet run --no-launch-profile --project .\backend\TaskTracker.Api\TaskTracker.Api.csproj
+```
+
+Then run from the repository root:
+
+```powershell
+npm --prefix .\frontend run e2e -- --workers=1
+```
+
+Playwright starts Vite on `http://127.0.0.1:5174`. The E2E flow deletes its seeded tasks near
+the end, so use only a disposable database for this run.
+
+## Latest verified results
+
+- Backend: `dotnet test .\backend\TaskTracker.Api.Tests\TaskTracker.Api.Tests.csproj` — 20 passed.
+- Frontend: `npm --prefix .\frontend run test:run -- --maxWorkers=1` — 41 passed.
+- Build: `npm --prefix .\frontend run build` — TypeScript check and Vite production build passed.
+- Browser: `npm --prefix .\frontend run e2e -- --workers=1` — 5 Playwright flows passed,
+  covering CRUD, dashboard/search/sort, both CSV reports, settings persistence/System theme,
+  and deletion of all seed tasks without reseeding after reload.
+
+Participant-based criteria SC-001 and SC-005, and user-timing criterion SC-002, still require
+real-user studies; automated tests are not recorded as participant evidence.

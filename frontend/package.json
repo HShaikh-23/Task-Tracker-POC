@@ -6,16 +6,20 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "generate:api": "openapi-typescript ../specs/001-task-tracker-crud/contracts/openapi.yaml -o src/api/generated/openapi.ts",
     "preview": "vite preview",
     "test": "vitest",
     "test:run": "vitest run",
     "e2e": "playwright test"
   },
   "dependencies": {
-    "@tailwindcss/vite": "^4.1.18",
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@mui/icons-material": "^9.6.0",
+    "@mui/material": "^9.6.0",
+    "openapi-fetch": "^0.17.0",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "tailwindcss": "^4.1.18"
+    "react-dom": "^18.3.1"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
@@ -27,7 +31,8 @@
     "@types/react-dom": "^18.3.5",
     "@vitejs/plugin-react": "^6.3.1",
     "jsdom": "^31.3.0",
-    "typescript": "~7.1.2",
+    "openapi-typescript": "^7.13.0",
+    "typescript": "~5.9.3",
     "vite": "^8.4.5",
     "vitest": "^5.1.2"
   }

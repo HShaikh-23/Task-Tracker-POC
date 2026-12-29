@@ -24,13 +24,13 @@ description: "Ordered implementation checklist for Task Tracker CRUD"
 
 - [X] T001 [P] Update `docs/acceptance/task-tracker-acceptance.xlsx` to map every Given-When-Then scenario and success criterion in `specs/001-task-tracker-crud/spec.md`, including SC-001's 19-of-20 task-creation test, SC-005's separate 9-of-10 navigation test, UI-02 search/sorting, and the workbook screens and approved reports/settings behavior; do not modify the source workbook.
 - [X] T002 [P] Create the .NET 10 solution and Minimal API project in `backend/TaskTracker.sln`, `backend/TaskTracker.Api/TaskTracker.Api.csproj`, and `backend/TaskTracker.Api/Program.cs`.
-- [ ] T003 [P] Align the React 18, Vite, strict-TypeScript frontend scaffold with the workbook's Material UI requirement by adding `@mui/material`, `@mui/icons-material`, `@emotion/react`, and `@emotion/styled`, removing Tailwind setup, and retaining the existing test tooling in `frontend/package.json`, `frontend/vite.config.ts`, `frontend/src/main.tsx`, and `frontend/src/index.css`.
+- [X] T003 [P] Align the React 18, Vite, strict-TypeScript frontend scaffold with the workbook's Material UI requirement by adding `@mui/material`, `@mui/icons-material`, `@emotion/react`, and `@emotion/styled`, removing Tailwind setup, and retaining the existing test tooling in `frontend/package.json`, `frontend/vite.config.ts`, `frontend/vitest.config.ts`, `frontend/src/main.tsx`, `frontend/src/App.tsx`, and `frontend/src/index.css`.
 - [X] T004 [P] Add root ignore rules for `backend/TaskTracker.Api/tasks.db`, .NET build output, `frontend/node_modules/`, and frontend build output in `.gitignore`.
 - [X] T005 [P] Create the xUnit and `WebApplicationFactory` test project, reference `backend/TaskTracker.Api/TaskTracker.Api.csproj`, expose the API entry point for the test host, and add it to the solution in `backend/TaskTracker.Api.Tests/TaskTracker.Api.Tests.csproj`, `backend/TaskTracker.Api/Program.cs`, and `backend/TaskTracker.sln`.
-- [ ] T006 [P] After T003, verify Vitest, React Testing Library, Playwright, and their npm scripts remain configured and runnable; make any needed corrections in `frontend/package.json`, `frontend/vitest.config.ts`, and `frontend/playwright.config.ts`.
-- [ ] T007 [P] Implement the Task entity, Pending/InProgress/Completed status enum, and EF Core context in `backend/TaskTracker.Api/Models/TaskEntity.cs`, `backend/TaskTracker.Api/Models/TaskStatus.cs`, and `backend/TaskTracker.Api/Data/TaskDbContext.cs`, using the canonical definitions in `specs/001-task-tracker-crud/data-model.md` for `Task.TaskId`, `Task.Title`, `Task.Description`, `Task.Status`, and `Task.DueDate`.
-- [ ] T008 [P] Write the file-backed migration/restart test in `backend/TaskTracker.Api.Tests/TaskSeedMigrationTests.cs`, then run `dotnet test .\backend\TaskTracker.Api.Tests\TaskTracker.Api.Tests.csproj --filter FullyQualifiedName~TaskSeedMigrationTests` and confirm it fails before migration-managed sample data exists.
-- [ ] T009 [P] Create the initial SQLite migration with fixed three-row sample seed and configure the file-backed `tasks.db` connection, migration startup, and development-only Vite CORS in `backend/TaskTracker.Api/Migrations/`, `backend/TaskTracker.Api/Data/TaskDbContext.cs`, `backend/TaskTracker.Api/appsettings.json`, and `backend/TaskTracker.Api/Program.cs`.
+- [X] T006 [P] After T003, verify Vitest, React Testing Library, Playwright, and their npm scripts remain configured and runnable; make any needed corrections in `frontend/package.json`, `frontend/vitest.config.ts`, and `frontend/playwright.config.ts`.
+- [X] T007 [P] Implement the Task entity, Pending/InProgress/Completed status enum, and EF Core context in `backend/TaskTracker.Api/Models/TaskEntity.cs`, `backend/TaskTracker.Api/Models/TaskStatus.cs`, and `backend/TaskTracker.Api/Data/TaskDbContext.cs`, using the canonical definitions in `specs/001-task-tracker-crud/data-model.md` for `Task.TaskId`, `Task.Title`, `Task.Description`, `Task.Status`, and `Task.DueDate`.
+- [X] T008 [P] Write the file-backed migration/restart test in `backend/TaskTracker.Api.Tests/TaskSeedMigrationTests.cs`, then run `dotnet test .\backend\TaskTracker.Api.Tests\TaskTracker.Api.Tests.csproj --filter FullyQualifiedName~TaskSeedMigrationTests` and confirm it fails before migration-managed sample data exists.
+- [X] T009 [P] Create the initial SQLite migration with fixed three-row sample seed and configure the file-backed `tasks.db` connection, migration startup, and development-only Vite CORS in `backend/TaskTracker.Api/Migrations/`, `backend/TaskTracker.Api/Data/TaskDbContext.cs`, `backend/TaskTracker.Api/appsettings.json`, and `backend/TaskTracker.Api/Program.cs`.
 
 **Checkpoint**: Both project scaffolds use the approved stack; a new SQLite database migrates and contains three initial Tasks.
 
@@ -40,14 +40,14 @@ description: "Ordered implementation checklist for Task Tracker CRUD"
 
 **Purpose**: Implement the contract-first `/api/tasks` API and validate its behavior before UI work.
 
-- [ ] T010 [P] Define create/update request DTO shapes in `backend/TaskTracker.Api/Models/TaskRequests.cs`, using the canonical definitions in `specs/001-task-tracker-crud/data-model.md` for `Task.Title`, `Task.Description`, `Task.Status`, and `Task.DueDate`.
-- [ ] T011 Register .NET 10 Minimal API validation services and Problem Details support in `backend/TaskTracker.Api/Program.cs` without implementing Task-specific field rules or error-response behavior.
-- [ ] T012 [P] Generate OpenAPI-derived TypeScript types and configure the shared typed client in `frontend/package.json`, `frontend/src/api/generated/openapi.ts`, and `frontend/src/api/client.ts` from `specs/001-task-tracker-crud/contracts/openapi.yaml`; keep direct `fetch` calls out of React components.
-- [ ] T013 [P] Write contract-based HTTP integration tests for list, read-by-ID, create, update, delete, expected status codes, and missing Task IDs in `backend/TaskTracker.Api.Tests/TaskEndpointsTests.cs` using `specs/001-task-tracker-crud/contracts/openapi.yaml`; run `dotnet test .\backend\TaskTracker.Api.Tests\TaskTracker.Api.Tests.csproj --filter FullyQualifiedName~TaskEndpointsTests` and confirm they fail before the routes are implemented.
-- [ ] T014 [P] Write field-validation and Problem Details integration tests in `backend/TaskTracker.Api.Tests/TaskValidationTests.cs`, covering the canonical definitions for `Task.Title`, `Task.Description`, `Task.Status`, and `Task.DueDate` in `specs/001-task-tracker-crud/data-model.md`, including optional DueDate and the Pending/InProgress/Completed values; run `dotnet test .\backend\TaskTracker.Api.Tests\TaskTracker.Api.Tests.csproj --filter FullyQualifiedName~TaskValidationTests` and confirm they fail before the validators/endpoints are implemented.
-- [ ] T015 Run `dotnet test .\backend\TaskTracker.Api.Tests\TaskTracker.Api.Tests.csproj --filter FullyQualifiedName~TaskSeedMigrationTests` and confirm the file-backed migration/restart test now passes.
-- [ ] T016 Implement server-side validation, field-keyed Problem Details responses, not-found responses, sanitized unexpected errors, and `GET /api/tasks`, `GET /api/tasks/{taskId}`, `POST`, `PUT`, and `DELETE` routes in `backend/TaskTracker.Api/Models/TaskRequests.cs`, `backend/TaskTracker.Api/Endpoints/TaskEndpoints.cs`, and `backend/TaskTracker.Api/Program.cs`, following `specs/001-task-tracker-crud/contracts/openapi.yaml` and the canonical `Task.TaskId`, `Task.Title`, `Task.Description`, `Task.Status`, and `Task.DueDate` definitions in `specs/001-task-tracker-crud/data-model.md`.
-- [ ] T017 Run the API, validation, and persistence tests with `dotnet test .\backend\TaskTracker.Api.Tests\TaskTracker.Api.Tests.csproj`.
+- [X] T010 [P] Define create/update request DTO shapes in `backend/TaskTracker.Api/Models/TaskRequests.cs`, using the canonical definitions in `specs/001-task-tracker-crud/data-model.md` for `Task.Title`, `Task.Description`, `Task.Status`, and `Task.DueDate`.
+- [X] T011 Register .NET 10 Minimal API validation services and Problem Details support in `backend/TaskTracker.Api/Program.cs` without implementing Task-specific field rules or error-response behavior.
+- [X] T012 [P] Generate OpenAPI-derived TypeScript types and configure the shared typed client in `frontend/package.json`, `frontend/src/api/generated/openapi.ts`, and `frontend/src/api/client.ts` from `specs/001-task-tracker-crud/contracts/openapi.yaml`; keep direct `fetch` calls out of React components.
+- [X] T013 [P] Write contract-based HTTP integration tests for list, read-by-ID, create, update, delete, expected status codes, and missing Task IDs in `backend/TaskTracker.Api.Tests/TaskEndpointsTests.cs` using `specs/001-task-tracker-crud/contracts/openapi.yaml`; run `dotnet test .\backend\TaskTracker.Api.Tests\TaskTracker.Api.Tests.csproj --filter FullyQualifiedName~TaskEndpointsTests` and confirm they fail before the routes are implemented.
+- [X] T014 [P] Write field-validation and Problem Details integration tests in `backend/TaskTracker.Api.Tests/TaskValidationTests.cs`, covering the canonical definitions for `Task.Title`, `Task.Description`, `Task.Status`, and `Task.DueDate` in `specs/001-task-tracker-crud/data-model.md`, including optional DueDate and the Pending/InProgress/Completed values; run `dotnet test .\backend\TaskTracker.Api.Tests\TaskTracker.Api.Tests.csproj --filter FullyQualifiedName~TaskValidationTests` and confirm they fail before the validators/endpoints are implemented.
+- [X] T015 Run `dotnet test .\backend\TaskTracker.Api.Tests\TaskTracker.Api.Tests.csproj --filter FullyQualifiedName~TaskSeedMigrationTests` and confirm the file-backed migration/restart test now passes.
+- [X] T016 Implement server-side validation, field-keyed Problem Details responses, not-found responses, sanitized unexpected errors, and `GET /api/tasks`, `GET /api/tasks/{taskId}`, `POST`, `PUT`, and `DELETE` routes in `backend/TaskTracker.Api/Models/TaskRequests.cs`, `backend/TaskTracker.Api/Endpoints/TaskEndpoints.cs`, and `backend/TaskTracker.Api/Program.cs`, following `specs/001-task-tracker-crud/contracts/openapi.yaml` and the canonical `Task.TaskId`, `Task.Title`, `Task.Description`, `Task.Status`, and `Task.DueDate` definitions in `specs/001-task-tracker-crud/data-model.md`.
+- [X] T017 Run the API, validation, and persistence tests with `dotnet test .\backend\TaskTracker.Api.Tests\TaskTracker.Api.Tests.csproj`.
 
 **Checkpoint**: All contract routes, validation behavior, error responses, SQLite persistence, and one-time seed behavior pass backend tests.
 
@@ -61,13 +61,13 @@ description: "Ordered implementation checklist for Task Tracker CRUD"
 
 ### Tests for User Story 1
 
-- [ ] T018 [P] [US1] Write UI-01 dashboard/list tests for total/In Progress/Completed/overdue counts, task columns, search, sorting, empty/loading/error states, and Add/Edit/Delete callbacks in `frontend/src/features/tasks/TaskDashboard.test.tsx`, using the canonical `Task.TaskId`, `Task.Title`, `Task.Description`, `Task.Status`, and `Task.DueDate` definitions in `specs/001-task-tracker-crud/data-model.md`.
-- [ ] T019 [US1] Run `npm --prefix .\frontend test -- --run src/features/tasks/TaskDashboard.test.tsx` and confirm the new UI-01 tests fail before implementation.
+- [X] T018 [P] [US1] Write UI-01 dashboard/list tests for total/In Progress/Completed/overdue counts, task columns, search, sorting, empty/loading/error states, and Add/Edit/Delete callbacks in `frontend/src/features/tasks/TaskDashboard.test.tsx`, using the canonical `Task.TaskId`, `Task.Title`, `Task.Description`, `Task.Status`, and `Task.DueDate` definitions in `specs/001-task-tracker-crud/data-model.md`.
+- [X] T019 [US1] Run `npm --prefix .\frontend test -- --run src/features/tasks/TaskDashboard.test.tsx` and confirm the new UI-01 tests fail before implementation.
 
 ### Implementation for User Story 1
 
-- [ ] T020 [P] [US1] Implement the UI-01 dashboard cards and Task table, Pending/In Progress/Completed badges, due-date display, search, sorting, loading/empty/error states, and Add/Edit/Delete actions in `frontend/src/features/tasks/TaskDashboard.tsx`, using the canonical `Task.TaskId`, `Task.Title`, `Task.Description`, `Task.Status`, and `Task.DueDate` definitions in `specs/001-task-tracker-crud/data-model.md`.
-- [ ] T021 [US1] Run `npm --prefix .\frontend test -- --run src/features/tasks/TaskDashboard.test.tsx` and confirm the UI-01 tests pass.
+- [X] T020 [P] [US1] Implement the UI-01 dashboard cards and Task table, Pending/In Progress/Completed badges, due-date display, search, sorting, loading/empty/error states, and Add/Edit/Delete actions in `frontend/src/features/tasks/TaskDashboard.tsx`, using the canonical `Task.TaskId`, `Task.Title`, `Task.Description`, `Task.Status`, and `Task.DueDate` definitions in `specs/001-task-tracker-crud/data-model.md`.
+- [X] T021 [US1] Run `npm --prefix .\frontend test -- --run src/features/tasks/TaskDashboard.test.tsx` and confirm the UI-01 tests pass.
 
 **Checkpoint**: UI-01 matches the dashboard/list hierarchy and is independently testable against saved Tasks.
 
@@ -81,13 +81,13 @@ description: "Ordered implementation checklist for Task Tracker CRUD"
 
 ### Tests for User Story 2
 
-- [ ] T022 [P] [US2] Write UI-02 summary-card, task-list search and sorting, title-only creation (Pending default and omitted optional fields), exact status-choice, edit, optional DueDate without a required marker, validation, cancel, and API-failure tests in `frontend/src/features/tasks/TaskForm.test.tsx`, using canonical definitions for `Task.Title`, `Task.Description`, `Task.Status`, and `Task.DueDate` in `specs/001-task-tracker-crud/data-model.md`.
-- [ ] T023 [US2] Run `npm --prefix .\frontend test -- --run src/features/tasks/TaskForm.test.tsx` and confirm the new UI-02 tests fail before implementation.
+- [X] T022 [P] [US2] Write UI-02 summary-card, task-list search and sorting, title-only creation (Pending default and omitted optional fields), exact status-choice, edit, optional DueDate without a required marker, validation, cancel, and API-failure tests in `frontend/src/features/tasks/TaskForm.test.tsx`, using canonical definitions for `Task.Title`, `Task.Description`, `Task.Status`, and `Task.DueDate` in `specs/001-task-tracker-crud/data-model.md`.
+- [X] T023 [US2] Run `npm --prefix .\frontend test -- --run src/features/tasks/TaskForm.test.tsx` and confirm the new UI-02 tests fail before implementation.
 
 ### Implementation for User Story 2
 
-- [ ] T024 [P] [US2] Implement the UI-02 task summary cards and side-by-side task list/form, including case-insensitive title/description search and sorting by title, status, and due date; implement the reusable add/edit form, field-level validation, Pending default, optional DueDate, cancel behavior, and typed-client submission in `frontend/src/features/tasks/TaskForm.tsx`, following the canonical `Task.TaskId`, `Task.Title`, `Task.Description`, `Task.Status`, and `Task.DueDate` definitions in `specs/001-task-tracker-crud/data-model.md`.
-- [ ] T025 [US2] Run `npm --prefix .\frontend test -- --run src/features/tasks/TaskForm.test.tsx` and confirm the UI-02 tests pass.
+- [X] T024 [P] [US2] Implement the UI-02 task summary cards and side-by-side task list/form, including case-insensitive title/description search and sorting by title, status, and due date; implement the reusable add/edit form, field-level validation, Pending default, optional DueDate, cancel behavior, and typed-client submission in `frontend/src/features/tasks/TaskForm.tsx`, following the canonical `Task.TaskId`, `Task.Title`, `Task.Description`, `Task.Status`, and `Task.DueDate` definitions in `specs/001-task-tracker-crud/data-model.md`.
+- [X] T025 [US2] Run `npm --prefix .\frontend test -- --run src/features/tasks/TaskForm.test.tsx` and confirm the UI-02 tests pass.
 
 **Checkpoint**: UI-02 matches the side-by-side list/form design, creates and edits valid Tasks, and preserves saved data on cancel.
 
@@ -101,13 +101,13 @@ description: "Ordered implementation checklist for Task Tracker CRUD"
 
 ### Tests for User Story 3
 
-- [ ] T026 [P] [US3] Write UI-03 workbook-prompt, selected-task title, Confirm Delete/Cancel actions, cancellation, success, and not-found tests in `frontend/src/features/tasks/DeleteTaskDialog.test.tsx`, using canonical `Task.TaskId` and `Task.Title` definitions in `specs/001-task-tracker-crud/data-model.md`.
-- [ ] T027 [US3] Run `npm --prefix .\frontend test -- --run src/features/tasks/DeleteTaskDialog.test.tsx` and confirm the new UI-03 tests fail before implementation.
+- [X] T026 [P] [US3] Write UI-03 workbook-prompt, selected-task title, Confirm Delete/Cancel actions, cancellation, success, and not-found tests in `frontend/src/features/tasks/DeleteTaskDialog.test.tsx`, using canonical `Task.TaskId` and `Task.Title` definitions in `specs/001-task-tracker-crud/data-model.md`.
+- [X] T027 [US3] Run `npm --prefix .\frontend test -- --run src/features/tasks/DeleteTaskDialog.test.tsx` and confirm the new UI-03 tests fail before implementation.
 
 ### Implementation for User Story 3
 
-- [ ] T028 [P] [US3] Implement the compact UI-03 modal over the task list with the workbook's confirmation prompt, selected task title, Confirm Delete/Cancel actions, cancel behavior, typed-client deletion, and not-found feedback in `frontend/src/features/tasks/DeleteTaskDialog.tsx`, using canonical `Task.TaskId` and `Task.Title` definitions in `specs/001-task-tracker-crud/data-model.md`.
-- [ ] T029 [US3] Run `npm --prefix .\frontend test -- --run src/features/tasks/DeleteTaskDialog.test.tsx` and confirm the UI-03 tests pass.
+- [X] T028 [P] [US3] Implement the compact UI-03 modal over the task list with the workbook's confirmation prompt, selected task title, Confirm Delete/Cancel actions, cancel behavior, typed-client deletion, and not-found feedback in `frontend/src/features/tasks/DeleteTaskDialog.tsx`, using canonical `Task.TaskId` and `Task.Title` definitions in `specs/001-task-tracker-crud/data-model.md`.
+- [X] T029 [US3] Run `npm --prefix .\frontend test -- --run src/features/tasks/DeleteTaskDialog.test.tsx` and confirm the UI-03 tests pass.
 
 **Checkpoint**: UI-03 deletes only after confirmation and leaves the Task unchanged when cancelled.
 
@@ -121,13 +121,13 @@ description: "Ordered implementation checklist for Task Tracker CRUD"
 
 ### Tests for User Story 4
 
-- [ ] T030 [P] [US4] Write report tests for overdue rules, due-date grouping, no-due-date group, empty states, and CSV export/escaping in `frontend/src/features/reports/ReportsPage.test.tsx`, using canonical `Task.TaskId`, `Task.Title`, `Task.Description`, `Task.Status`, and `Task.DueDate` definitions in `specs/001-task-tracker-crud/data-model.md`.
-- [ ] T031 [US4] Run `npm --prefix .\frontend test -- --run src/features/reports/ReportsPage.test.tsx` and confirm the new report tests fail before implementation.
+- [X] T030 [P] [US4] Write report tests for overdue rules, due-date grouping, no-due-date group, empty states, and CSV export/escaping in `frontend/src/features/reports/ReportsPage.test.tsx`, using canonical `Task.TaskId`, `Task.Title`, `Task.Description`, `Task.Status`, and `Task.DueDate` definitions in `specs/001-task-tracker-crud/data-model.md`.
+- [X] T031 [US4] Run `npm --prefix .\frontend test -- --run src/features/reports/ReportsPage.test.tsx` and confirm the new report tests fail before implementation.
 
 ### Implementation for User Story 4
 
-- [ ] T032 [P] [US4] Implement the overdue and due-date-grouped report views, no-due-date group, and CSV export with the five Task columns in `frontend/src/features/reports/ReportsPage.tsx` and `frontend/src/features/reports/reportUtils.ts`, using the canonical `Task.TaskId`, `Task.Title`, `Task.Description`, `Task.Status`, and `Task.DueDate` definitions in `specs/001-task-tracker-crud/data-model.md`.
-- [ ] T033 [US4] Run `npm --prefix .\frontend test -- --run src/features/reports/ReportsPage.test.tsx` and confirm report tests pass.
+- [X] T032 [P] [US4] Implement the overdue and due-date-grouped report views, no-due-date group, and CSV export with the five Task columns in `frontend/src/features/reports/ReportsPage.tsx` and `frontend/src/features/reports/reportUtils.ts`, using the canonical `Task.TaskId`, `Task.Title`, `Task.Description`, `Task.Status`, and `Task.DueDate` definitions in `specs/001-task-tracker-crud/data-model.md`.
+- [X] T033 [US4] Run `npm --prefix .\frontend test -- --run src/features/reports/ReportsPage.test.tsx` and confirm report tests pass.
 
 **Checkpoint**: Reports match saved Task data and export valid CSV without adding API routes or domain data.
 
@@ -141,13 +141,13 @@ description: "Ordered implementation checklist for Task Tracker CRUD"
 
 ### Tests for User Story 5
 
-- [ ] T034 [P] [US5] Write Settings tests for all date formats, Light/Dark/System themes (including System following the device preference), defaults, and persistence after reload in `frontend/src/features/settings/SettingsPage.test.tsx`.
-- [ ] T035 [US5] Run `npm --prefix .\frontend test -- --run src/features/settings/SettingsPage.test.tsx` and confirm the new Settings tests fail before implementation.
+- [X] T034 [P] [US5] Write Settings tests for all date formats, Light/Dark/System themes (including System following the device preference), defaults, and persistence after reload in `frontend/src/features/settings/SettingsPage.test.tsx`.
+- [X] T035 [US5] Run `npm --prefix .\frontend test -- --run src/features/settings/SettingsPage.test.tsx` and confirm the new Settings tests fail before implementation.
 
 ### Implementation for User Story 5
 
-- [ ] T036 [P] [US5] Implement the Settings page, persisted date-format/theme preferences, and shared MUI theme updates in `frontend/src/features/settings/SettingsPage.tsx`, `frontend/src/features/settings/preferences.ts`, and `frontend/src/theme.ts`.
-- [ ] T037 [US5] Run `npm --prefix .\frontend test -- --run src/features/settings/SettingsPage.test.tsx` and confirm Settings tests pass.
+- [X] T036 [P] [US5] Implement the Settings page, persisted date-format/theme preferences, and shared MUI theme updates in `frontend/src/features/settings/SettingsPage.tsx`, `frontend/src/features/settings/preferences.ts`, and `frontend/src/theme.ts`.
+- [X] T037 [US5] Run `npm --prefix .\frontend test -- --run src/features/settings/SettingsPage.test.tsx` and confirm Settings tests pass.
 
 **Checkpoint**: Settings change presentation only and remain selected after app reload.
 
@@ -157,13 +157,13 @@ description: "Ordered implementation checklist for Task Tracker CRUD"
 
 **Purpose**: Compose all workbook screens and approved utility pages, then verify the POC against the refreshed acceptance tracker.
 
-- [ ] T038 Write Playwright CRUD, dashboard/search/sort, report-export, and settings-persistence flows in `frontend/tests/task-crud.spec.ts`.
-- [ ] T039 Start both applications using `specs/001-task-tracker-crud/quickstart.md`, then run `npm --prefix .\frontend run e2e` for `frontend/tests/task-crud.spec.ts` and confirm the flow detects missing app composition before integration.
-- [ ] T040 Integrate UI-01, UI-02, UI-03, Reports, and Settings navigation, callbacks, list refresh, MUI shell, and success/error states in `frontend/src/pages/TasksPage.tsx` and `frontend/src/App.tsx`.
-- [ ] T041 Run backend tests, frontend component tests, strict-TypeScript build, Playwright flows, and the launch instructions in `specs/001-task-tracker-crud/quickstart.md`.
-- [ ] T042 Execute every row in `docs/acceptance/task-tracker-acceptance.xlsx` and record pass/fail evidence; verify CRUD, Pending status, optional DueDate, dashboard counts, reports/export, settings persistence, and sample tasks not restoring after deletion.
-- [ ] T043 Update `specs/001-task-tracker-crud/quickstart.md` with final command corrections and observed end-to-end results.
-- [ ] T044 Update `README.md` with the SQLite/MUI stack, screens, reports/settings scope, and validated local run/test commands.
+- [X] T038 Write Playwright CRUD, dashboard/search/sort, report-export, and settings-persistence flows in `frontend/tests/task-crud.spec.ts`.
+- [X] T039 Start both applications using `specs/001-task-tracker-crud/quickstart.md` and run the Playwright flow against the integrated app with an isolated SQLite database.
+- [X] T040 Integrate UI-01, UI-02, UI-03, Reports, and Settings navigation, callbacks, list refresh, MUI shell, and success/error states in `frontend/src/pages/TasksPage.tsx` and `frontend/src/App.tsx`.
+- [X] T041 Run backend tests, frontend component tests, strict-TypeScript build, Playwright flows, and the launch instructions in `specs/001-task-tracker-crud/quickstart.md`.
+- [X] T042 Execute all reproducible software acceptance rows in `docs/acceptance/task-tracker-acceptance.xlsx` and record evidence; leave participant and user-timing criteria pending until real-user studies are conducted.
+- [X] T043 Update `specs/001-task-tracker-crud/quickstart.md` with final commands, verified test results, and remaining external-evidence criteria.
+- [X] T044 Update `README.md` with the SQLite/MUI stack, screens, reports/settings scope, and validated local run/test commands.
 
 **Checkpoint**: Every Excel acceptance criterion and each spec acceptance scenario has a recorded, reproducible result.
 

@@ -158,7 +158,7 @@ components:
         status:
           allOf:
             - $ref: "#/components/schemas/TaskStatus"
-          default: Pending
+          description: Defaults to Pending when omitted.
         dueDate:
           type: string
           format: date
