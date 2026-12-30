@@ -6,6 +6,7 @@ import {
   within,
   waitFor,
 } from '@testing-library/react'
+import { createTheme, getContrastRatio, ThemeProvider } from '@mui/material'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { apiClient } from '../../api/client'
 import type { components } from '../../api/generated/openapi'
@@ -150,6 +151,36 @@ describe('TaskList', () => {
     expect(within(summary).getByRole('region', { name: 'In Progress' })).toHaveTextContent('1')
     expect(within(summary).getByRole('region', { name: 'Pending' })).toHaveTextContent('1')
     expect(within(summary).queryByRole('region', { name: 'Overdue' })).not.toBeInTheDocument()
+  })
+
+  it.each([
+    ['dashboard', ['Total tasks', 'In Progress', 'Completed', 'Overdue']],
+    ['management', ['Total tasks', 'Completed', 'In Progress', 'Pending']],
+  ] as const)('keeps %s summary text readable in dark mode', async (summaryMode, labels) => {
+    vi.mocked(apiClient.GET).mockResolvedValue({
+      data: [],
+      response: new Response(),
+    })
+
+    render(
+      <ThemeProvider theme={createTheme({ palette: { mode: 'dark' } })}>
+        <TaskList
+          onAdd={vi.fn()}
+          onEdit={vi.fn()}
+          onDelete={vi.fn()}
+          summaryMode={summaryMode}
+        />
+      </ThemeProvider>,
+    )
+
+    await screen.findByText(/no tasks yet/i)
+    for (const label of labels) {
+      const card = screen.getByRole('region', { name: label })
+      const background = getComputedStyle(card).backgroundColor
+      for (const text of [within(card).getByText(label), within(card).getByText('0')]) {
+        expect(getContrastRatio(getComputedStyle(text).color, background)).toBeGreaterThanOrEqual(4.5)
+      }
+    }
   })
 
   it('searches title and description case-insensitively and reports no matches', async () => {

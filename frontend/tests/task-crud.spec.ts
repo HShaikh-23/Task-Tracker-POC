@@ -4,8 +4,15 @@ import { readFile } from 'node:fs/promises'
 test('creates, edits, and deletes a task through the UI', async ({ page }) => {
   const originalTitle = `CRUD check ${Date.now()}`
   const updatedTitle = `${originalTitle} updated`
+  const taskListResponse = page.waitForResponse(
+    (response) =>
+      response.url().endsWith('/api/tasks') &&
+      response.request().method() === 'GET',
+    { timeout: 20_000 },
+  )
 
   await page.goto('/')
+  expect((await taskListResponse).ok()).toBeTruthy()
   await expect(
     page.getByRole('heading', { level: 1, name: 'Dashboard' }),
   ).toBeVisible()

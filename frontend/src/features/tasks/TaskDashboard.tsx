@@ -16,8 +16,17 @@ import {
   TableRow,
   TableSortLabel,
   TextField,
+  IconButton,
   Typography,
 } from '@mui/material'
+import AddRounded from '@mui/icons-material/AddRounded'
+import AssignmentTurnedInRounded from '@mui/icons-material/AssignmentTurnedInRounded'
+import CalendarMonthRounded from '@mui/icons-material/CalendarMonthRounded'
+import CheckCircleRounded from '@mui/icons-material/CheckCircleRounded'
+import DeleteOutlineRounded from '@mui/icons-material/DeleteOutlineRounded'
+import EditOutlined from '@mui/icons-material/EditOutlined'
+import EventOutlined from '@mui/icons-material/EventOutlined'
+import PendingActionsRounded from '@mui/icons-material/PendingActionsRounded'
 import { useEffect, useMemo, useState } from 'react'
 import { apiClient } from '../../api/client'
 import {
@@ -125,35 +134,63 @@ export default function TaskList({
 
   const summary = summaryMode === 'management'
     ? [
-        { label: 'Total tasks', value: tasks.length },
+        {
+          label: 'Total tasks',
+          value: tasks.length,
+          icon: <AssignmentTurnedInRounded />,
+          tone: { foreground: '#2873df', background: '#edf5ff', darkForeground: '#91c3ff', darkBackground: '#172d48' },
+        },
         {
           label: 'Completed',
           value: tasks.filter((task) => task.status === 'Completed').length,
+          icon: <CheckCircleRounded />,
+          tone: { foreground: '#279b64', background: '#edf9f2', darkForeground: '#80dcb0', darkBackground: '#17382c' },
         },
         {
           label: 'In Progress',
           value: tasks.filter((task) => task.status === 'InProgress').length,
+          icon: <PendingActionsRounded />,
+          tone: { foreground: '#2873df', background: '#eef5ff', darkForeground: '#91c3ff', darkBackground: '#172d48' },
         },
         {
           label: 'Pending',
           value: tasks.filter((task) => task.status === 'Pending').length,
+          icon: <CalendarMonthRounded />,
+          tone: { foreground: '#d28a16', background: '#fff7e8', darkForeground: '#f4c778', darkBackground: '#3c2d16' },
         },
       ]
     : [
-        { label: 'Total tasks', value: tasks.length },
+        {
+          label: 'Total tasks',
+          value: tasks.length,
+          icon: <AssignmentTurnedInRounded />,
+          tone: { foreground: '#2873df', background: '#edf5ff', darkForeground: '#91c3ff', darkBackground: '#172d48' },
+        },
         {
           label: 'In Progress',
           value: tasks.filter((task) => task.status === 'InProgress').length,
+          icon: <PendingActionsRounded />,
+          tone: { foreground: '#279b64', background: '#edf9f2', darkForeground: '#80dcb0', darkBackground: '#17382c' },
         },
         {
           label: 'Completed',
           value: tasks.filter((task) => task.status === 'Completed').length,
+          icon: <CheckCircleRounded />,
+          tone: { foreground: '#8255d6', background: '#f3efff', darkForeground: '#c4afff', darkBackground: '#302348' },
         },
-        { label: 'Overdue', value: tasks.filter((task) => isOverdue(task)).length },
+        {
+          label: 'Overdue',
+          value: tasks.filter((task) => isOverdue(task)).length,
+          icon: <CalendarMonthRounded />,
+          tone: { foreground: '#d94d4d', background: '#fff0f0', darkForeground: '#ffa7a7', darkBackground: '#432426' },
+        },
       ]
 
   return (
-    <Stack spacing={3}>
+    <Stack
+      spacing={3}
+      sx={{ display: summaryMode === 'management' ? 'contents' : 'flex' }}
+    >
       <Box
         aria-label="Task summary"
         role="group"
@@ -164,34 +201,77 @@ export default function TaskList({
             xs: 'repeat(2, minmax(0, 1fr))',
             md: 'repeat(4, minmax(0, 1fr))',
           },
+          gridColumn: summaryMode === 'management' ? '1 / -1' : undefined,
         }}
       >
-        {summary.map(({ label, value }) => (
+        {summary.map(({ label, value, icon, tone }) => (
           <Card
             aria-label={label}
             component="section"
             key={label}
+            sx={{
+              bgcolor: (theme) => theme.palette.mode === 'dark' ? tone.darkBackground : tone.background,
+              borderColor: (theme) => `${theme.palette.mode === 'dark' ? tone.darkForeground : tone.foreground}24`,
+            }}
             variant="outlined"
           >
-            <CardContent>
-              <Typography color="text.secondary" variant="body2">
-                {label}
-              </Typography>
-              <Typography component="p" sx={{ fontWeight: 700, mt: 1 }} variant="h4">
-                {value}
-              </Typography>
+            <CardContent
+              sx={{
+                alignItems: 'center',
+                display: 'flex',
+                justifyContent: 'space-between',
+                minHeight: 74,
+                py: '12px !important',
+              }}
+            >
+              <Box>
+                <Typography
+                  sx={{
+                    color: (theme) => theme.palette.mode === 'dark' ? '#d0dbe8' : theme.palette.text.secondary,
+                    fontSize: '0.75rem',
+                  }}
+                  variant="body2"
+                >
+                  {label}
+                </Typography>
+                <Typography
+                  component="p"
+                  sx={{ color: 'text.primary', fontWeight: 750, lineHeight: 1.15, mt: 0.4 }}
+                  variant="h5"
+                >
+                  {value}
+                </Typography>
+              </Box>
+              <Box
+                sx={{
+                  alignItems: 'center',
+                  bgcolor: (theme) => `${theme.palette.mode === 'dark' ? tone.darkForeground : tone.foreground}16`,
+                  borderRadius: 2,
+                  color: (theme) => theme.palette.mode === 'dark' ? tone.darkForeground : tone.foreground,
+                  display: 'flex',
+                  height: 38,
+                  justifyContent: 'center',
+                  width: 38,
+                }}
+              >
+                {icon}
+              </Box>
             </CardContent>
           </Card>
         ))}
       </Box>
 
-      <Paper component="section" variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
+      <Paper
+        component="section"
+        variant="outlined"
+        sx={{ minWidth: 0, p: { xs: 1.5, sm: 2.25 } }}
+      >
         <Stack
           direction={{ xs: 'column', sm: 'row' }}
           spacing={2}
           sx={{ alignItems: { sm: 'center' }, justifyContent: 'space-between' }}
         >
-          <Typography component="h2" variant="h5">
+          <Typography component="h2" variant="h6">
             Tasks
           </Typography>
           <Stack
@@ -207,8 +287,12 @@ export default function TaskList({
                 value={searchQuery}
               />
             )}
-            <Button onClick={onAdd} variant="contained">
-              Add task
+            <Button
+              onClick={onAdd}
+              startIcon={<AddRounded />}
+              variant="contained"
+            >
+              Add Task
             </Button>
           </Stack>
         </Stack>
@@ -249,10 +333,10 @@ export default function TaskList({
             </Stack>
           ) : (
             <TableContainer>
-              <Table aria-label="Tasks">
+              <Table aria-label="Tasks" size="small">
                 <TableHead>
                   <TableRow>
-                    <TableCell>
+                    <TableCell sx={{ py: 1.25 }}>
                       <TableSortLabel
                         active={sortKey === 'title'}
                         direction={sortKey === 'title' ? sortDirection : 'asc'}
@@ -261,8 +345,8 @@ export default function TaskList({
                         Title
                       </TableSortLabel>
                     </TableCell>
-                    <TableCell>Description</TableCell>
-                    <TableCell>
+                    <TableCell sx={{ py: 1.25 }}>Description</TableCell>
+                    <TableCell sx={{ py: 1.25 }}>
                       <TableSortLabel
                         active={sortKey === 'status'}
                         direction={sortKey === 'status' ? sortDirection : 'asc'}
@@ -271,7 +355,7 @@ export default function TaskList({
                         Status
                       </TableSortLabel>
                     </TableCell>
-                    <TableCell>
+                    <TableCell sx={{ py: 1.25 }}>
                       <TableSortLabel
                         active={sortKey === 'dueDate'}
                         direction={sortKey === 'dueDate' ? sortDirection : 'asc'}
@@ -280,36 +364,62 @@ export default function TaskList({
                         Due date
                       </TableSortLabel>
                     </TableCell>
-                    <TableCell align="right">Actions</TableCell>
+                    <TableCell align="right" sx={{ py: 1.25 }}>Actions</TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
                   {visibleTasks.map((task) => (
-                    <TableRow key={task.taskId}>
+                    <TableRow hover key={task.taskId}>
                       <TableCell component="th" scope="row">
-                        {task.title}
+                        <Typography sx={{ fontSize: '0.78rem', fontWeight: 650 }} variant="body2">
+                          {task.title}
+                        </Typography>
                       </TableCell>
-                      <TableCell>{task.description ?? 'No description'}</TableCell>
+                      <TableCell sx={{ color: 'text.secondary', fontSize: '0.76rem' }}>
+                        {task.description ?? 'No description'}
+                      </TableCell>
                       <TableCell>
-                        <Chip label={formatStatus(task.status)} size="small" />
+                        <Chip
+                          color={
+                            task.status === 'Completed'
+                              ? 'success'
+                              : task.status === 'InProgress'
+                                ? 'info'
+                                : 'warning'
+                          }
+                          label={formatStatus(task.status)}
+                          size="small"
+                          sx={{ fontSize: '0.67rem', fontWeight: 650, height: 23 }}
+                          variant="outlined"
+                        />
                       </TableCell>
-                      <TableCell>{formatTaskDate(task.dueDate, dateFormat)}</TableCell>
-                      <TableCell align="right">
-                        <Button
+                      <TableCell sx={{ fontSize: '0.75rem', whiteSpace: 'nowrap' }}>
+                        <Stack
+                          direction="row"
+                          spacing={0.75}
+                          sx={{ alignItems: 'center' }}
+                        >
+                          <EventOutlined sx={{ color: 'text.secondary', fontSize: 15 }} />
+                          {formatTaskDate(task.dueDate, dateFormat)}
+                        </Stack>
+                      </TableCell>
+                      <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
+                        <IconButton
                           aria-label={`Edit ${task.title}`}
                           onClick={() => onEdit(task.taskId)}
                           size="small"
+                          sx={{ color: 'primary.main', mr: 0.25 }}
                         >
-                          Edit
-                        </Button>
-                        <Button
+                          <EditOutlined fontSize="small" />
+                        </IconButton>
+                        <IconButton
                           aria-label={`Delete ${task.title}`}
-                          color="error"
                           onClick={() => onDelete(task.taskId, task.title)}
                           size="small"
+                          sx={{ color: 'error.main' }}
                         >
-                          Delete
-                        </Button>
+                          <DeleteOutlineRounded fontSize="small" />
+                        </IconButton>
                       </TableCell>
                     </TableRow>
                   ))}

@@ -1,5 +1,9 @@
+import AddTaskRounded from '@mui/icons-material/AddTaskRounded'
+import CloseRounded from '@mui/icons-material/CloseRounded'
+import SaveRounded from '@mui/icons-material/SaveRounded'
 import {
   Alert,
+  Box,
   Button,
   MenuItem,
   Paper,
@@ -207,9 +211,34 @@ export default function TaskForm({
       variant="outlined"
       sx={{ p: { xs: 2, sm: 3 } }}
     >
-      <Typography component="h2" variant="h5" sx={{ mb: 3 }}>
-        {isEditing ? 'Edit task' : 'Add task'}
-      </Typography>
+      <Stack
+        direction="row"
+        spacing={1.25}
+        sx={{ alignItems: 'center', mb: 2.5 }}
+      >
+        <Box
+          sx={{
+            alignItems: 'center',
+            bgcolor: '#edf5ff',
+            borderRadius: 2,
+            color: 'primary.main',
+            display: 'flex',
+            height: 38,
+            justifyContent: 'center',
+            width: 38,
+          }}
+        >
+          <AddTaskRounded fontSize="small" />
+        </Box>
+        <Box>
+          <Typography component="h2" variant="h5">
+            {isEditing ? 'Edit task' : 'Add task'}
+          </Typography>
+          <Typography color="text.secondary" variant="caption">
+            {isEditing ? 'Update the task details.' : 'Enter the task details below.'}
+          </Typography>
+        </Box>
+      </Stack>
 
       {isLoading ? (
         <Typography role="status">Loading task...</Typography>
@@ -227,6 +256,7 @@ export default function TaskForm({
             label="Title"
             onChange={(event) => updateField('title', event.target.value)}
             required
+            size="small"
             value={values.title}
           />
           <TextField
@@ -238,40 +268,66 @@ export default function TaskForm({
               updateField('description', event.target.value)
             }
             rows={3}
+            size="small"
             value={values.description}
           />
-          <TextField
-            error={Boolean(fieldErrors.status)}
-            helperText={fieldErrors.status}
-            label="Status"
-            onChange={(event) => {
-              if (isTaskStatus(event.target.value)) {
-                updateField('status', event.target.value)
-              }
+          <Box
+            sx={{
+              display: 'grid',
+              gap: 1.5,
+              gridTemplateColumns: { xs: '1fr', sm: 'minmax(0, 1fr) minmax(0, 1fr)' },
             }}
-            select
-            value={values.status}
           >
-            {statusOptions.map((option) => (
-              <MenuItem key={option.value} value={option.value}>
-                {option.label}
-              </MenuItem>
-            ))}
-          </TextField>
-          <TextField
-            error={Boolean(fieldErrors.dueDate)}
-            helperText={fieldErrors.dueDate}
-            label="Due date"
-            onChange={(event) => updateField('dueDate', event.target.value)}
-            slotProps={{ inputLabel: { shrink: true } }}
-            type="date"
-            value={values.dueDate}
-          />
-          <Stack direction="row" spacing={1}>
-            <Button disabled={isSaving} onClick={onCancel} type="button">
+            <TextField
+              error={Boolean(fieldErrors.status)}
+              helperText={fieldErrors.status}
+              label="Status"
+              onChange={(event) => {
+                if (isTaskStatus(event.target.value)) {
+                  updateField('status', event.target.value)
+                }
+              }}
+              select
+              size="small"
+              value={values.status}
+            >
+              {statusOptions.map((option) => (
+                <MenuItem key={option.value} value={option.value}>
+                  {option.label}
+                </MenuItem>
+              ))}
+            </TextField>
+            <TextField
+              error={Boolean(fieldErrors.dueDate)}
+              helperText={fieldErrors.dueDate}
+              label="Due date"
+              onChange={(event) => updateField('dueDate', event.target.value)}
+              size="small"
+              slotProps={{ inputLabel: { shrink: true } }}
+              type="date"
+              value={values.dueDate}
+            />
+          </Box>
+          <Stack
+            direction="row"
+            spacing={1}
+            sx={{ justifyContent: 'flex-end' }}
+          >
+            <Button
+              disabled={isSaving}
+              onClick={onCancel}
+              startIcon={<CloseRounded />}
+              type="button"
+              variant="outlined"
+            >
               Cancel
             </Button>
-            <Button disabled={isSaving} type="submit" variant="contained">
+            <Button
+              disabled={isSaving}
+              startIcon={<SaveRounded />}
+              type="submit"
+              variant="contained"
+            >
               {isSaving
                 ? 'Saving...'
                 : isEditing

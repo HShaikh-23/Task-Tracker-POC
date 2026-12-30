@@ -63,15 +63,15 @@ export default function TasksPage({
   }
 
   return (
-    <Box component="main" sx={{ py: 6 }}>
-      <Box component="header" sx={{ mb: 4 }}>
-        <Typography component="h2" sx={{ fontWeight: 600 }} variant="h5">
-          {pageTitle === 'Dashboard' ? 'Task overview' : 'Manage tasks'}
+    <Box component="main" sx={{ py: 1 }}>
+      <Box component="header" sx={{ mb: 2.5 }}>
+        <Typography component="h2" variant="h4">
+          {pageTitle === 'Dashboard' ? 'Task Dashboard' : 'Task Tracker'}
         </Typography>
-        <Typography color="text.secondary" sx={{ mt: 1 }}>
+        <Typography color="text.secondary" sx={{ mt: 0.65 }} variant="body2">
           {pageTitle === 'Dashboard'
-            ? 'A summary of your saved tasks and upcoming work.'
-            : 'Create, update, and organize your tasks.'}
+            ? 'Your work at a glance.'
+            : 'Manage your tasks and keep everything moving.'}
         </Typography>
       </Box>
 
